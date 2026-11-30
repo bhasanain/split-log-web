@@ -118,6 +118,7 @@ input[type="text"], input[type="date"], input[type="time"] {
   width: 100%; min-width: 0; height: 48px; background: #0F0D0D; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; font-size: 18px; font-variant-numeric: tabular-nums;
 }
 input::placeholder { color: #6A645F; }
+select { width: 100%; height: 48px; background: #0F0D0D; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--ink); }
 input[type="file"] { font-size: 14px; color: var(--muted); }
 input:disabled { opacity: .5; }
 .ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -317,8 +318,9 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   };
   /* YouTube searches for each exercise's form tutorial (same links as the PDF) */
   var VIDEOS = {"pullup":[["Watch form video","https://www.youtube.com/results?search_query=pull-up+form+tutorial"]],"csrow":[["Watch form video","https://www.youtube.com/results?search_query=chest+supported+row+form+tutorial"]],"sapd":[["Watch form video","https://www.youtube.com/results?search_query=straight+arm+cable+pulldown+form+tutorial"]],"rpd":[["Watch form video","https://www.youtube.com/results?search_query=reverse+pec+deck+form+tutorial"]],"shrug":[["Watch form video","https://www.youtube.com/results?search_query=dumbbell+shrug+form+tutorial"]],"preacher":[["Watch form video","https://www.youtube.com/results?search_query=preacher+curl+form+tutorial"]],"hammer":[["Watch form video","https://www.youtube.com/results?search_query=hammer+curl+form+tutorial"]],"wristc":[["Watch form video","https://www.youtube.com/results?search_query=seated+wrist+curl+form+tutorial"]],"lowinc":[["Watch form video","https://www.youtube.com/results?search_query=low+incline+dumbbell+press+form+tutorial"]],"dips":[["Watch form video","https://www.youtube.com/results?search_query=chest+dips+form+tutorial"]],"clr":[["Watch form video","https://www.youtube.com/results?search_query=cable+lateral+raise+form+tutorial"]],"sdbp":[["Watch form video","https://www.youtube.com/results?search_query=seated+dumbbell+shoulder+press+form+tutorial"]],"cfly":[["Watch form video","https://www.youtube.com/results?search_query=cable+fly+form+tutorial"]],"oetx":[["Watch form video","https://www.youtube.com/results?search_query=overhead+cable+triceps+extension+form+tutorial"]],"pupp":[["Watch form video","https://www.youtube.com/results?search_query=push+up+plus+serratus+form+tutorial"]],"extrot":[["Watch form video","https://www.youtube.com/results?search_query=cable+external+rotation+form+tutorial"]],"yraise":[["Watch form video","https://www.youtube.com/results?search_query=incline+prone+Y+raise+form+tutorial"]],"squat":[["Squat video","https://www.youtube.com/results?search_query=back+squat+form+tutorial"],["Hack squat video","https://www.youtube.com/results?search_query=hack+squat+form+tutorial"]],"lpress":[["Watch form video","https://www.youtube.com/results?search_query=leg+press+form+tutorial"]],"lext":[["Watch form video","https://www.youtube.com/results?search_query=leg+extension+form+tutorial"]],"slc":[["Watch form video","https://www.youtube.com/results?search_query=seated+leg+curl+form+tutorial"]],"habd":[["Watch form video","https://www.youtube.com/results?search_query=hip+abduction+machine+form+tutorial"]],"stcalf":[["Watch form video","https://www.youtube.com/results?search_query=standing+calf+raise+form+tutorial"]],"tib":[["Watch form video","https://www.youtube.com/results?search_query=tibialis+raise+form+tutorial"]],"dlr":[["Watch form video","https://www.youtube.com/results?search_query=dumbbell+lateral+raise+form+tutorial"]],"hlr":[["Watch form video","https://www.youtube.com/results?search_query=hanging+leg+raise+form+tutorial"]],"ngpd":[["Watch form video","https://www.youtube.com/results?search_query=neutral+grip+lat+pulldown+form+tutorial"]],"oadr":[["Watch form video","https://www.youtube.com/results?search_query=one+arm+dumbbell+row+form+tutorial"]],"lalr":[["Watch form video","https://www.youtube.com/results?search_query=lean+away+lateral+raise+form+tutorial"]],"flatp":[["Watch form video","https://www.youtube.com/results?search_query=flat+chest+press+form+tutorial"]],"hincp":[["Watch form video","https://www.youtube.com/results?search_query=high+incline+dumbbell+press+form+tutorial"]],"fpull":[["Watch form video","https://www.youtube.com/results?search_query=face+pull+form+tutorial"]],"incurl":[["Watch form video","https://www.youtube.com/results?search_query=incline+dumbbell+curl+form+tutorial"]],"reccurl":[["Watch form video","https://www.youtube.com/results?search_query=recline+curl+tutorial"]],"bbcurl":[["Watch form video","https://www.youtube.com/results?search_query=bayesian+cable+curl+form+tutorial"]],"tpd":[["Watch form video","https://www.youtube.com/results?search_query=triceps+pushdown+form+tutorial"]],"rwc":[["Watch form video","https://www.youtube.com/results?search_query=reverse+wrist+curl+form+tutorial"]],"rdl":[["Watch form video","https://www.youtube.com/results?search_query=romanian+deadlift+form+tutorial"]],"hthrust":[["Watch form video","https://www.youtube.com/results?search_query=hip+thrust+form+tutorial"]],"hadd":[["Watch form video","https://www.youtube.com/results?search_query=hip+adduction+machine+form+tutorial"]],"bss":[["Watch form video","https://www.youtube.com/results?search_query=bulgarian+split+squat+form+tutorial"]],"llc":[["Watch form video","https://www.youtube.com/results?search_query=lying+leg+curl+form+tutorial"]],"seatcalf":[["Watch form video","https://www.youtube.com/results?search_query=seated+calf+raise+form+tutorial"]],"ccrunch":[["Watch form video","https://www.youtube.com/results?search_query=cable+crunch+form+tutorial"]],"pallof":[["Watch form video","https://www.youtube.com/results?search_query=pallof+press+form+tutorial"]],"farmer":[["Watch form video","https://www.youtube.com/results?search_query=farmers+walk+form+tutorial"]]};
-  var DOW = { 1: 'pull', 2: 'push', 3: 'legsA', 4: 'recovery', 5: 'upperB', 6: 'legsB', 0: 'rest' };
-  var LIFT_DOWS = [1, 2, 3, 5, 6];
+  /* The week is a 7-day cycle. The person picks which weekday it starts on (Pull A); the rest follow in this order. */
+  var CYCLE = ['pull', 'push', 'legsA', 'recovery', 'upperB', 'legsB', 'rest'];
+  var LIFT_IDX = [0, 1, 2, 4, 5];
   var WEEKLY_GOAL = 5;
 
   /* ---------- dates (all local, YYYY-MM-DD) ---------- */
@@ -335,7 +337,17 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   var shortD = function (s) { var d = parse(s); return d.getDate() + ' ' + MON[d.getMonth()]; };
   var longD = function (s) { var d = parse(s); return WDL[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
   var mondayOf = function (s) { return addDays(s, -((dowOf(s) + 6) % 7)); };
-  var keyOf = function (s) { return DOW[dowOf(s)]; };
+  /* Changes to the start day are kept as a list, so days before a change keep the order they had. */
+  var schedHist = function () {
+    var d = (typeof S !== 'undefined' && S && S.docs) ? S.docs.get('settings') : null;
+    return d && d.sched && d.sched.length ? d.sched : [{ from: '0000-00-00', start: 1 }];
+  };
+  var startAt = function (s) { var h = schedHist(), st = h[0].start; h.forEach(function (e) { if (e.from <= s) st = e.start; }); return st; };
+  var START = function () { var h = schedHist(); return h[h.length - 1].start; };
+  var cycleDow = function (i) { return (START() + i) % 7; };
+  var keyOf = function (s) { return CYCLE[(dowOf(s) - startAt(s) + 7) % 7]; };
+  var evStart = function () { var h = schedHist(), f = h[h.length - 1].from, t = today(); return f > t ? f : t; };   /* first date a repeating reminder may land on */
+  var weekStartOf = function (s) { return addDays(s, -((dowOf(s) - START() + 7) % 7)); };
   var isLift = function (s) { return DAYS[keyOf(s)].type === 'lift'; };
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   /* Exercises swapped out of the plan. Kept here so logs made before the swap still show up and export. */
@@ -352,7 +364,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
 
   /* ---------- state ---------- */
   var S = { docs: new Map(), col: null, mode: 'local', synced: false, slow: false, name: '', tab: 'today', date: today(),
-            weekStart: mondayOf(today()), month: { y: new Date().getFullYear(), m: new Date().getMonth() },
+            weekStart: weekStartOf(today()), month: { y: new Date().getFullYear(), m: new Date().getMonth() },
             lastDay: today(), expanded: new Set(), splitOpen: new Set(), histMode: 'month', year: new Date().getFullYear(), yearList: false, pending: new Map(), rerender: false, confirmDel: null, bodyErr: '' };
   var use = (window.claude && typeof window.claude.use === 'function') ? window.claude.use.bind(window.claude) : null;
   var NATIVE = !!(window.SplitNative && window.SplitNative.native);
@@ -484,7 +496,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   var ICON_R = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
   var sec = function (t) { return '<div class="sec">' + esc(t) + '</div>'; };
   function weekLabel(mon) {
-    var cur = mondayOf(today());
+    var cur = weekStartOf(today());
     if (mon === cur) return 'This week';
     if (mon === addDays(cur, -7)) return 'Last week';
     if (mon === addDays(cur, 7)) return 'Next week';
@@ -500,7 +512,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       else code = st === 'missed' ? day.code : '';
       if (day.type === 'rest') cls = 'sq rest';
       if (d === S.date) cls += ' sel';
-      h += '<div class="col"><span class="L' + (d === tdy ? ' now' : '') + '">' + letters[i] + '</span><button class="' + cls + '" data-action="pickDay" data-date="' + d + '" aria-label="' + longD(d) + ', ' + day.name + ', ' + STATUS_TEXT[st] + '">' + code + '</button></div>';
+      h += '<div class="col"><span class="L' + (d === tdy ? ' now' : '') + '">' + WD[dowOf(d)].charAt(0) + '</span><button class="' + cls + '" data-action="pickDay" data-date="' + d + '" aria-label="' + longD(d) + ', ' + day.name + ', ' + STATUS_TEXT[st] + '">' + code + '</button></div>';
     }
     return h + '</div>';
   }
@@ -548,7 +560,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     var date = S.date, tdy = today(), key = keyOf(date), day = DAYS[key], st = statusOf(date);
     var log = logOf(date), done = isDone(date), editable = date <= tdy && date >= addDays(tdy, -7), s = streaks(), wk = weekStats(S.weekStart);
     var h = '<header class="head"><div><div class="eyebrow">Split Log</div><h1>Hey' + (S.name ? ' ' + esc(S.name) : '') + '</h1></div><div class="status" id="status" aria-live="polite"></div></header>';
-    if (date === tdy) h += nudge() + remPrompt() + installHint();
+    if (date === tdy) h += startPrompt() + nudge() + remPrompt() + installHint();
 
     h += '<section class="card"><div class="row"><div><h2>Your training</h2><p class="muted">' + weekLabel(S.weekStart) + ' · ' + wk.done + ' of ' + WEEKLY_GOAL + '</p></div>' +
       '<div class="row" style="gap:8px"><button class="arrow" data-action="weekPrev" aria-label="Previous week">' + ICON_L + '</button><button class="arrow" data-action="weekNext" aria-label="Next week">' + ICON_R + '</button></div></div>' +
@@ -570,7 +582,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     } else if (day.type === 'recovery') {
       h += '<section class="card"><h2 class="big">Recovery</h2><p>Easy swim, 20-30 min at a pace where you can talk. Then sauna or steam for 10-15 min, or a hot jacuzzi for about 10. Drink water before and after.</p><p class="muted">Recovery is not part of your 5-session goal, so skipping it never breaks your streak.</p></section>';
     } else {
-      h += '<section class="card"><h2 class="big">Rest day</h2><p>No lifting. An easy 20-30 min walk is fine. Aim for 7-9 hours of sleep before Monday.</p><p class="muted">' + wk.done + ' of ' + WEEKLY_GOAL + ' sessions done in the week so far · ' + wk.sets + ' sets logged.</p></section>';
+      h += '<section class="card"><h2 class="big">Rest day</h2><p>No lifting. An easy 20-30 min walk is fine. Aim for 7-9 hours of sleep before ' + WDL[START()] + '.</p><p class="muted">' + wk.done + ' of ' + WEEKLY_GOAL + ' sessions done in the week so far · ' + wk.sets + ' sets logged.</p></section>';
     }
 
     h += sec('Consistency') + '<div class="tiles"><div class="tile"><b>' + s.cur + '</b><span>session streak</span></div><div class="tile"><b>' + s.best + '</b><span>best streak</span></div><div class="tile"><b>' + s.total + '</b><span>sessions total</span></div></div>';
@@ -638,13 +650,48 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     }
     return h;
   }
+  function startSelect() {
+    return '<select data-start="1" aria-label="Week starts on">' + [1, 2, 3, 4, 5, 6, 0].map(function (n) {
+      return '<option value="' + n + '"' + (n === START() ? ' selected' : '') + '>' + WDL[n] + '</option>';
+    }).join('') + '</select>';
+  }
+  function startCard() {
+    var h = schedHist(), last = h[h.length - 1], tdy = today(), pending = last.from > tdy;
+    return '<section class="card"><label class="field">Your week starts on' + startSelect() + '</label>' +
+      '<p class="muted small">Pull A falls on this day. Push, Legs A, Recovery, Upper B, Legs B and a rest day follow in that order.' +
+      (pending ? ' The new order starts on ' + longD(last.from) + '. Days before that keep the old order.' : (h.length > 1 ? ' Past days keep the order they had when you trained them.' : '')) + '</p></section>';
+  }
+  function startPrompt() {
+    var s = S.docs.get('settings'), has = false;
+    S.docs.forEach(function (d) { if (d.kind === 'log') has = true; });
+    if ((s && s.schedSet) || has) return '';
+    return '<div class="nudge"><p><b>Which day does your week start on?</b> Pull A falls on that day and the rest follow in order. You can change it later in the Logbook.</p>' +
+      startSelect() + '<div class="row"><button class="pillbtn sm" data-action="startOk">Keep ' + WDL[START()] + '</button></div></div>';
+  }
+  function setStart(n) {
+    var s = S.docs.get('settings') || { kind: 'settings', times: {} }, has = false, tdy = today();
+    S.docs.forEach(function (d) { if (d.kind === 'log') has = true; });
+    var hist = (s.sched && s.sched.length) ? s.sched.slice() : [{ from: '0000-00-00', start: 1 }];
+    if (n !== hist[hist.length - 1].start || hist[hist.length - 1].from > tdy) {
+      if (!has) hist = [{ from: '0000-00-00', start: n }];
+      else {
+        var from = tdy; for (var i = 0; i < 7 && dowOf(from) !== n; i++) from = addDays(from, 1);
+        hist = hist.filter(function (e) { return e.from < tdy; });
+        if (!hist.length) hist = [{ from: '0000-00-00', start: 1 }];
+        if (hist[hist.length - 1].start !== n) hist.push({ from: from, start: n });
+      }
+    }
+    s.sched = hist; s.schedSet = true; S.docs.set('settings', s); saveDoc('settings', 300);
+    S.weekStart = weekStartOf(S.date); render(); scheduleReminders(); toast('Week now starts on ' + WDL[n] + '.');
+  }
   function viewLog() {
-    var y = S.month.y, m = S.month.m, tdy = today(), curMon = mondayOf(tdy);
+    var y = S.month.y, m = S.month.m, tdy = today(), curMon = weekStartOf(tdy);
     var h = '<header class="head"><div><div class="eyebrow">Logbook</div><h1>Your split</h1></div><div class="status" id="status" aria-live="polite"></div></header>';
     h += heatCard();
     h += '<p class="muted">Five lifting days, one recovery day and one rest day, every week. Tap a day to see its exercises.</p>';
-    [1, 2, 3, 4, 5, 6, 0].forEach(function (n) {
-      var key = DOW[n], day = DAYS[key], d = addDays(curMon, (n + 6) % 7), st = statusOf(d), open = S.splitOpen.has(key);
+    h += startCard();
+    [0, 1, 2, 3, 4, 5, 6].forEach(function (i) {
+      var n = cycleDow(i), key = CYCLE[i], day = DAYS[key], d = addDays(curMon, i), st = statusOf(d), open = S.splitOpen.has(key);
       var meta = day.type === 'lift' ? day.ex.length + ' exercises · ' + totalSets(day) + ' sets' : day.type === 'recovery' ? 'Swim, sauna or steam' : 'Full rest';
       var chip = '<span class="chip ' + (st === 'plan' || st === 'none' || st === 'rest' ? '' : st) + '">' + STATUS_TEXT[st] + '</span>';
       if (day.type !== 'lift') { h += '<div class="split"><div class="split-head static"><span class="d">' + WD[n] + '</span><span class="t"><b>' + esc(day.name) + '</b><small>' + meta + '</small></span>' + chip + '</div></div>'; return; }
@@ -730,7 +777,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
 
   var BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   function gcal(title, details, days, time) {
-    var d = today(); for (var i = 0; i < 8 && days.indexOf(dowOf(d)) < 0; i++) d = addDays(d, 1);
+    var d = evStart(); for (var i = 0; i < 8 && days.indexOf(dowOf(d)) < 0; i++) d = addDays(d, 1);
     var hm = time.split(':').map(Number), startMin = hm[0] * 60 + hm[1], endMin = Math.min(startMin + 15, 1439), ds = d.replace(/-/g, '');
     var q = new URLSearchParams({ action: 'TEMPLATE', text: title, details: details,
       dates: ds + 'T' + pad(hm[0]) + pad(hm[1]) + '00/' + ds + 'T' + pad(Math.floor(endMin / 60)) + pad(endMin % 60) + '00',
@@ -745,13 +792,13 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   }
   function remEvents() {
     var t = settings(), out = [];
-    [1, 2, 3, 5, 6].forEach(function (n) {
-      out.push({ id: 'work-' + n, title: 'Gym: ' + DAYS[DOW[n]].name, details: 'Open Split Log and check in after your workout.', days: [n], time: t.work });
+    LIFT_IDX.forEach(function (i) {
+      out.push({ id: 'work-' + CYCLE[i], title: 'Gym: ' + DAYS[CYCLE[i]].name, details: 'Open Split Log and check in after your workout.', days: [cycleDow(i)], time: t.work });
     });
-    out.push({ id: 'check', title: "Log today's workout in Split Log", details: 'Missed days stay missed. Log it before bed.', days: LIFT_DOWS, time: t.check });
-    out.push({ id: 'recover', title: 'Recovery: easy swim, sauna or steam', details: 'No lifting today.', days: [4], time: t.recover });
-    out.push({ id: 'rest', title: 'Rest day: no lifting', details: 'Sleep, eat well, easy walk if you like.', days: [0], time: t.rest });
-    out.push({ id: 'summary', title: 'Review your gym week', details: 'Open Split Log. Sessions done out of 5, and your streak.', days: [0], time: t.summary });
+    out.push({ id: 'check', title: "Log today's workout in Split Log", details: 'Missed days stay missed. Log it before bed.', days: LIFT_IDX.map(cycleDow), time: t.check });
+    out.push({ id: 'recover', title: 'Recovery: easy swim, sauna or steam', details: 'No lifting today.', days: [cycleDow(3)], time: t.recover });
+    out.push({ id: 'rest', title: 'Rest day: no lifting', details: 'Sleep, eat well, easy walk if you like.', days: [cycleDow(6)], time: t.rest });
+    out.push({ id: 'summary', title: 'Review your gym week', details: 'Open Split Log. Sessions done out of 5, and your streak.', days: [cycleDow(6)], time: t.summary });
     return out;
   }
   function icsEscape(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
@@ -764,7 +811,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     var n = new Date(), stamp = n.getUTCFullYear() + pad(n.getUTCMonth() + 1) + pad(n.getUTCDate()) + 'T' + pad(n.getUTCHours()) + pad(n.getUTCMinutes()) + pad(n.getUTCSeconds()) + 'Z';
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Split Log//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     evs.forEach(function (e) {
-      var d = today(); for (var i = 0; i < 8 && e.days.indexOf(dowOf(d)) < 0; i++) d = addDays(d, 1);
+      var d = evStart(); for (var i = 0; i < 8 && e.days.indexOf(dowOf(d)) < 0; i++) d = addDays(d, 1);
       var hm = e.time.split(':').map(Number), st = hm[0] * 60 + hm[1], en = Math.min(st + 15, 1439), ds = d.replace(/-/g, '');
       L.push('BEGIN:VEVENT', 'UID:splitlog-' + e.id + '@split-log', 'DTSTAMP:' + stamp,
         'DTSTART:' + ds + 'T' + pad(hm[0]) + pad(hm[1]) + '00', 'DTEND:' + ds + 'T' + pad(Math.floor(en / 60)) + pad(en % 60) + '00',
@@ -792,9 +839,9 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     { k: 'work', title: 'Workout day', sub: 'Tells you which split day it is, on your 5 lifting days' },
     { k: 'check', title: 'Evening check-in', sub: "Asks if you logged today's workout, only if you have not" },
     { k: 'missed', title: 'Missed-day nudge', sub: 'Next morning, only if that workout is still not logged' },
-    { k: 'recover', title: 'Thursday recovery', sub: 'Easy swim, sauna or steam' },
-    { k: 'rest', title: 'Sunday rest day', sub: 'No lifting, sleep and food' },
-    { k: 'summary', title: 'Sunday week review', sub: 'Reminds you to check your sessions and streak' }
+    { k: 'recover', title: 'Recovery day', sub: 'Easy swim, sauna or steam' },
+    { k: 'rest', title: 'Rest day', sub: 'No lifting, sleep and food' },
+    { k: 'summary', title: 'Week review (on the rest day)', sub: 'Reminds you to check your sessions and streak' }
   ];
   function remOn(k) { var s = S.docs.get('settings'); return !(s && s.on && s.on[k] === false); }
   function viewRemindNative() {
@@ -825,16 +872,16 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       '<p class="muted small">A share sheet opens. Choose Calendar, or tap Save to Files and open the saved file. Then tap Add All.</p></section>';
     else h += '<section class="card"><p>Your calendar app sends these, so they arrive even when this page is closed. Pick a time, tap Add, then save the event in Google Calendar. Each one repeats every week.</p></section>';
     h += sec('Workout day') + '<section class="card">' + timeField('work', 'Reminder time', t);
-    [1, 2, 3, 5, 6].forEach(function (n) {
-      var day = DAYS[DOW[n]];
-      h += remRow(WDL[n] + ': ' + day.name, day.ex.length + ' exercises, about ' + day.minutes + ' min', cal ? null : gcal('Gym: ' + day.name, 'Open Split Log and check in after your workout.', [n], t.work), cal ? 'work-' + n : null);
+    LIFT_IDX.forEach(function (i) {
+      var n = cycleDow(i), day = DAYS[CYCLE[i]];
+      h += remRow(WDL[n] + ': ' + day.name, day.ex.length + ' exercises, about ' + day.minutes + ' min', cal ? null : gcal('Gym: ' + day.name, 'Open Split Log and check in after your workout.', [n], t.work), cal ? 'work-' + CYCLE[i] : null);
     });
     h += '</section>' + sec('Check-in nudge') + '<section class="card">' + timeField('check', 'Time', t) +
-      remRow("Did you log today's workout?", 'Mon, Tue, Wed, Fri, Sat', cal ? null : gcal("Log today's workout in Split Log", 'Missed days stay missed. Log it before bed.', LIFT_DOWS, t.check), cal ? 'check' : null) + '</section>';
-    h += sec('Recovery and rest') + '<section class="card">' + timeField('recover', 'Thursday recovery', t) + timeField('rest', 'Sunday rest day', t) + timeField('summary', 'Sunday week review', t) +
-      remRow('Thursday: recovery', 'Easy swim, sauna or steam', cal ? null : gcal('Recovery: easy swim, sauna or steam', 'No lifting today.', [4], t.recover), cal ? 'recover' : null) +
-      remRow('Sunday: rest day', 'No lifting, sleep 7-9 hours', cal ? null : gcal('Rest day: no lifting', 'Sleep, eat well, easy walk if you like.', [0], t.rest), cal ? 'rest' : null) +
-      remRow('Sunday: weekly summary', 'Open Daily and review the week', cal ? null : gcal('Review your gym week', 'Open Split Log. Sessions done out of 5, and your streak.', [0], t.summary), cal ? 'summary' : null) + '</section>';
+      remRow("Did you log today's workout?", LIFT_IDX.map(function (i) { return WD[cycleDow(i)]; }).join(', '), cal ? null : gcal("Log today's workout in Split Log", 'Missed days stay missed. Log it before bed.', LIFT_IDX.map(cycleDow), t.check), cal ? 'check' : null) + '</section>';
+    h += sec('Recovery and rest') + '<section class="card">' + timeField('recover', WDL[cycleDow(3)] + ' recovery', t) + timeField('rest', WDL[cycleDow(6)] + ' rest day', t) + timeField('summary', WDL[cycleDow(6)] + ' week review', t) +
+      remRow(WDL[cycleDow(3)] + ': recovery', 'Easy swim, sauna or steam', cal ? null : gcal('Recovery: easy swim, sauna or steam', 'No lifting today.', [cycleDow(3)], t.recover), cal ? 'recover' : null) +
+      remRow(WDL[cycleDow(6)] + ': rest day', 'No lifting, sleep 7-9 hours', cal ? null : gcal('Rest day: no lifting', 'Sleep, eat well, easy walk if you like.', [cycleDow(6)], t.rest), cal ? 'rest' : null) +
+      remRow(WDL[cycleDow(6)] + ': weekly summary', 'Open Daily and review the week', cal ? null : gcal('Review your gym week', 'Open Split Log. Sessions done out of 5, and your streak.', [cycleDow(6)], t.summary), cal ? 'summary' : null) + '</section>';
     if (cal) h += '<p class="muted small">Each event alerts you at its start time. To change a time later, delete the old Split Log events in Calendar first, then add them again, so you don\'t get two. Calendar can\'t skip the check-in on days you already logged, so just ignore it then.</p>';
     else h += '<p class="muted small">Calendar reminders use your calendar\'s default alert time. Change it in Google Calendar settings if you want one at the exact start.</p>';
     return h;
@@ -846,6 +893,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     el.textContent = S.mode === 'sync' ? (S.slow ? "Can't reach your account yet" : S.synced ? 'Saved to your account' : 'Syncing...') : 'Saved on this phone';
   }
   function render() {
+    S.weekStart = weekStartOf(S.weekStart);
     var v = document.getElementById('view');
     v.innerHTML = S.tab === 'today' ? viewDay() : S.tab === 'log' ? viewLog() : S.tab === 'body' ? viewBody() : viewRemind();
     document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.tab === S.tab ? 'page' : 'false'); });
@@ -878,12 +926,12 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     var t = String(v).trim().replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x6F0; }).replace(/[,\u066B\u060C]/g, '.');
     var n = parseFloat(t); return isNaN(n) ? null : n;
   }
-  function openDay(date) { S.date = date; S.weekStart = mondayOf(date); S.tab = 'today'; render(); window.scrollTo(0, 0); }
+  function openDay(date) { S.date = date; S.weekStart = weekStartOf(date); S.tab = 'today'; render(); window.scrollTo(0, 0); }
 
   document.getElementById('tabs').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-tab]'); if (!b) return;
     S.tab = b.dataset.tab;
-    if (S.tab === 'today') { S.date = today(); S.weekStart = mondayOf(S.date); }
+    if (S.tab === 'today') { S.date = today(); S.weekStart = weekStartOf(S.date); }
     render(); window.scrollTo(0, 0);
   });
 
@@ -896,7 +944,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     if (act === 'undo') { var l2 = logOf(S.date); if (l2) { l2.done = false; saveDoc('log-' + S.date, 60); } render(); scheduleReminders(); return; }
     if (act === 'pickDay') { S.date = a.dataset.date; render(); return; }
     if (act === 'goDay') { openDay(a.dataset.date); return; }
-    if (act === 'goToday') { S.date = tdy; S.weekStart = mondayOf(tdy); render(); return; }
+    if (act === 'goToday') { S.date = tdy; S.weekStart = weekStartOf(tdy); render(); return; }
     if (act === 'weekPrev') { S.weekStart = addDays(S.weekStart, -7); render(); return; }
     if (act === 'weekNext') { S.weekStart = addDays(S.weekStart, 7); render(); return; }
     if (act === 'monthPrev') { S.month.m--; if (S.month.m < 0) { S.month.m = 11; S.month.y--; } render(); return; }
@@ -922,6 +970,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     if (act === 'enableRem') { enableReminders(); return; }
     if (act === 'testNotify') { testNotify(); return; }
     if (act === 'backup') { shareText('Split Log backup', backupJson(), 'Save your backup', 'split-log-backup.txt'); return; }
+    if (act === 'startOk') { var so = S.docs.get('settings') || { kind: 'settings', times: {} }; so.schedSet = true; S.docs.set('settings', so); saveDoc('settings', 300); render(); return; }
     if (act === 'backupCopy') { copyText(backupJson()); return; }
     if (act === 'hintOff') { S.hintOff = true; try { localStorage.setItem('splitlog.hint', '1'); } catch (e) {} render(); return; }
     if (act === 'icsAll') { addToCalendar(remEvents(), 'split-log-reminders.ics'); return; }
@@ -953,6 +1002,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       return;
     }
     if (!el.dataset) return;
+    if (el.dataset.start !== undefined) { setStart(+el.value); return; }
     if (el.dataset.on) {
       var s0 = S.docs.get('settings') || { kind: 'settings', times: {} };
       s0.on = Object.assign({}, s0.on); s0.on[el.dataset.on] = el.checked;
@@ -1075,7 +1125,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     var t = today(), rolled = S.lastDay !== t; S.lastDay = t;
-    if (rolled) { S.date = t; S.weekStart = mondayOf(t); }
+    if (rolled) { S.date = t; S.weekStart = weekStartOf(t); }
     if (NATIVE) { refreshPerm(); scheduleReminders(); render(); } else if (rolled) render();
   });
   if (!NATIVE && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
