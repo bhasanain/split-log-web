@@ -262,13 +262,11 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   /* ---------- plan (from the V-taper PDF) ---------- */
   var ex = function (id, name, sets, reps, rest, o) { return Object.assign({ id: id, name: name, sets: sets, reps: reps, rest: rest }, o || {}); };
   var DAYS = {
-    pull: { name: 'Pull A', code: 'PA', type: 'lift', minutes: 90, ex: [
+    pull: { name: 'Pull A', code: 'PA', type: 'lift', minutes: 75, ex: [
       ex('pullup', 'Pull-ups', 4, '6-10', '2-3 min', { bw: 1 }),
-      ex('csrow', 'Chest-supported row', 3, '8-12', '2 min'),
       ex('tbar', 'T-bar row', 3, '8-12', '2 min'),
       ex('sapd', 'Straight-arm cable pulldown', 3, '12-15', '90 sec'),
       ex('rpd', 'Reverse pec deck', 3, '12-15', '60 sec'),
-      ex('shrug', 'Dumbbell shrug', 3, '10-15', '90 sec'),
       ex('kelso', 'Kelso shrug', 3, '10-15', '60 sec'),
       ex('reccurl', 'Recline curl', 3, '10-12', '60-90 sec'),
       ex('hammer', 'Hammer curl', 3, '10-12', '60 sec'),
@@ -353,7 +351,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   var isLift = function (s) { return DAYS[keyOf(s)].type === 'lift'; };
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   /* Exercises swapped out of the plan. Kept here so logs made before the swap still show up and export. */
-  var RETIRED = { pull: [ex('preacher', 'Preacher curl', 3, '8-12', '90 sec')] };
+  var RETIRED = { pull: [ex('preacher', 'Preacher curl', 3, '8-12', '90 sec'), ex('csrow', 'Chest-supported row', 3, '8-12', '2 min'), ex('shrug', 'Dumbbell shrug', 3, '10-15', '90 sec')] };
   var exOf = function (key, log) {
     var out = DAYS[key].ex.slice();
     (RETIRED[key] || []).forEach(function (e) {
