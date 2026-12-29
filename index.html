@@ -123,6 +123,9 @@ input[type="file"] { font-size: 14px; color: var(--muted); }
 input:disabled { opacity: .5; }
 .ex-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .last { font-size: 13px; color: var(--muted); }
+.gear { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--yellow); color: var(--yellow); vertical-align: 1px; }
+.gear.g-cuffs { border-color: #8FB8C9; color: #8FB8C9; }
+.gear-note { font-size: 13px; color: var(--muted); margin: 8px 0 2px; line-height: 1.4; }
 .vids { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .vid { color: var(--ink); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 
@@ -264,21 +267,21 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   var DAYS = {
     pull: { name: 'Pull A', code: 'PA', type: 'lift', minutes: 75, ex: [
       ex('pullup', 'Pull-ups', 4, '6-10', '2-3 min', { bw: 1 }),
-      ex('tbar', 'T-bar row', 3, '8-12', '2 min'),
+      ex('tbar', 'T-bar row', 3, '8-12', '2 min', { gear: 'straps' }),
       ex('sapd', 'Straight-arm cable pulldown', 3, '12-15', '90 sec'),
       ex('rpd', 'Single-arm reverse pec deck', 3, '12-15 each', '60 sec'),
       ex('reccurl', 'Recline curl', 3, '10-12', '60-90 sec'),
       ex('hammer', 'Hammer curl', 3, '10-12', '60 sec'),
       ex('wristc', 'Seated wrist curl', 3, '12-15', '60 sec'),
-      ex('shrug', 'Dumbbell shrug', 3, '10-15', '90 sec')] },
+      ex('shrug', 'Dumbbell shrug', 3, '10-15', '90 sec', { gear: 'straps' })] },
     push: { name: 'Push', code: 'PU', type: 'lift', minutes: 80, ex: [
-      ex('clr', 'Cable lateral raise', 4, '12-16 each', '60-90 sec'),
-      ex('fraise', 'Cable front raise', 3, '10-15', '60 sec'),
+      ex('clr', 'Cable lateral raise', 4, '12-16 each', '60-90 sec', { gear: 'cuffs' }),
+      ex('fraise', 'Cable front raise', 3, '10-15', '60 sec', { gear: 'cuffs' }),
       ex('lowinc', 'Low-incline press', 4, '6-10', '2-3 min'),
       ex('dips', 'Dips (lean forward)', 3, '8-12', '2 min', { bw: 1 }),
       ex('cfly', 'Cable fly', 3, '12-15', '60-90 sec'),
       ex('tpd', 'Triceps pushdown', 3, '10-15', '60 sec'),
-      ex('extrot', 'Cable external rotation', 2, '12-15 each', '60 sec'),
+      ex('extrot', 'Cable external rotation', 2, '12-15 each', '60 sec', { gear: 'cuffs' }),
       ex('yraise', 'Prone Y-raise', 2, '12-15', '60 sec'),
       ex('pupp', 'Push-up plus', 3, '10-15', '60 sec', { bw: 1 })] },
     legsA: { name: 'Legs A', code: 'LA', type: 'lift', minutes: 70, ex: [
@@ -293,19 +296,19 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       ex('tib', 'Tibialis raise', 2, '15-20', '60 sec', { bw: 1 })] },
     upperB: { name: 'Upper B', code: 'UB', type: 'lift', minutes: 90, ex: [
       ex('mlr', 'Seated machine lateral raise', 2, '6-8', '90 sec'),
-      ex('ccrow', 'Close-grip row (plate-loaded)', 2, '6-8', '2 min'),
+      ex('ccrow', 'Close-grip row (plate-loaded)', 2, '6-8', '2 min', { gear: 'straps' }),
       ex('mlpd', 'Machine lat pulldown', 2, '6-8', '2 min'),
-      ex('rdfly', 'Cable rear delt fly', 3, '12-20', '60 sec'),
-      ex('wgrow', 'Machine wide-grip row', 2, '6-8', '2 min'),
+      ex('rdfly', 'Cable rear delt fly', 3, '12-20', '60 sec', { gear: 'cuffs' }),
+      ex('wgrow', 'Machine wide-grip row', 2, '6-8', '2 min', { gear: 'straps' }),
       ex('mflat', 'Machine flat chest press', 2, '6-8', '2 min'),
       ex('mincp', 'Incline chest press', 2, '6-8', '2 min'),
       ex('oetx', 'Overhead cable triceps extension', 3, '6-8', '90 sec'),
       ex('incurl', 'Incline dumbbell curl', 3, '10-12', '60-90 sec'),
-      ex('bbcurl', 'Behind-the-body cable curl', 3, '10-12 each', '60-90 sec'),
+      ex('bbcurl', 'Behind-the-body cable curl', 3, '10-12 each', '60-90 sec', { gear: 'cuffs' }),
       ex('rwc', 'Reverse wrist curl', 3, '12-15', '60 sec'),
       ex('kelso', 'Kelso shrug', 3, '10-15', '60 sec')] },
     legsB: { name: 'Legs B', code: 'LB', type: 'lift', minutes: 75, ex: [
-      ex('rdl', 'Romanian deadlift', 3, '6-10', '2-3 min'),
+      ex('rdl', 'Romanian deadlift', 3, '6-10', '2-3 min', { gear: 'straps' }),
       ex('hthrust', 'Hip thrust', 3, '8-12', '2 min'),
       ex('bss', 'Bulgarian split squat', 2, '8-10 each', '90 sec'),
       ex('llc', 'Lying leg curl', 3, '10-12', '90 sec'),
@@ -536,6 +539,12 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     if (s && s.enabled) return '';
     return '<div class="nudge"><p>Reminders are off. Turn them on so Split Log can nudge you on training days.</p><div class="row"><button class="pillbtn sm" data-action="goAlerts">Set up reminders</button></div></div>';
   }
+  var GEAR = {
+    straps: ['Straps', 'Use your lifting straps. Wrap the strap tail around the bar so your grip does not end the set before your back does.'],
+    cuffs: ['Cuffs', 'Use your wrist cuffs. Fasten the cuff on your wrist and clip the cable to its D-ring, so your grip does not limit the set.']
+  };
+  function gearTag(e) { return e.gear ? ' · <span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span>' : ''; }
+  function gearNote(e) { return e.gear ? '<p class="gear-note"><span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span> ' + esc(GEAR[e.gear][1]) + '</p>' : ''; }
   function vlinks(id) {
     var v = VIDEOS[id]; if (!v) return '';
     return '<div class="vids">' + v.map(function (x) { return '<a class="vid" href="' + esc(x[1]) + '" target="_blank" rel="noopener">\u25B6 ' + esc(x[0]) + '</a>'; }).join('') + '</div>';
@@ -551,11 +560,11 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     }
     var lastTxt = last ? 'Last: ' + last.filter(function (s) { return s && (s.w != null || s.r != null); }).map(function (s) { return (s.w != null ? s.w : '-') + '×' + (s.r != null ? s.r : '-'); }).join(', ') : 'No earlier log yet';
     return '<div class="ex" data-ex="' + e.id + '"><button class="ex-head" data-action="toggle" data-id="' + e.id + '" aria-expanded="' + open + '">' +
-      '<span class="ex-n">' + (i + 1) + '</span><span class="ex-t"><b>' + esc(e.name) + '</b><small>' + e.sets + ' × ' + e.reps + ' · rest ' + e.rest + '</small></span>' +
+      '<span class="ex-n">' + (i + 1) + '</span><span class="ex-t"><b>' + esc(e.name) + '</b><small>' + e.sets + ' × ' + e.reps + ' · rest ' + e.rest + gearTag(e) + '</small></span>' +
       '<span class="ex-p' + (n >= e.sets ? ' full' : '') + '">' + n + '/' + e.sets + '</span>' +
       '<svg class="chev" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5"/></svg></button>' +
       '<div class="ex-body"><div class="set-h"><span>Set</span><span>' + (e.bw ? 'Added kg' : 'kg') + '</span><span>' + (e.timed ? 'Seconds' : 'Reps') + '</span></div>' + rows +
-      '<div class="ex-actions"><span class="last">' + esc(lastTxt) + '</span>' + (last && editable ? '<button class="link" data-action="sameLast" data-id="' + e.id + '">Same as last</button>' : '') + '</div>' + vlinks(e.id) + '</div></div>';
+      '<div class="ex-actions"><span class="last">' + esc(lastTxt) + '</span>' + (last && editable ? '<button class="link" data-action="sameLast" data-id="' + e.id + '">Same as last</button>' : '') + '</div>' + gearNote(e) + vlinks(e.id) + '</div></div>';
   }
 
   /* ---------- views ---------- */
@@ -700,7 +709,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       if (day.type !== 'lift') { h += '<div class="split"><div class="split-head static"><span class="d">' + WD[n] + '</span><span class="t"><b>' + esc(day.name) + '</b><small>' + meta + '</small></span>' + chip + '</div></div>'; return; }
       h += '<div class="split"><button class="split-head" data-action="splitToggle" data-key="' + key + '" aria-expanded="' + open + '"><span class="d">' + WD[n] + '</span><span class="t"><b>' + esc(day.name) + '</b><small>' + meta + '</small></span>' + chip +
         '<svg class="chev" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5"/></svg></button><div class="split-body"><ol>' +
-        day.ex.map(function (e) { return '<li><span>' + esc(e.name) + '</span><span>' + e.sets + ' × ' + e.reps + '</span></li>'; }).join('') +
+        day.ex.map(function (e) { return '<li><span>' + esc(e.name) + gearTag(e) + '</span><span>' + e.sets + ' × ' + e.reps + '</span></li>'; }).join('') +
         '</ol><button class="pillbtn sm" data-action="goDay" data-date="' + d + '">Open this week\'s session</button></div></div>';
     });
 
