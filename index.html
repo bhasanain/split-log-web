@@ -583,22 +583,41 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     var el = document.getElementById('resttimer'); if (!el) return;
     if (!REST) { el.hidden = true; return; }
     var left = (REST.endAt - Date.now()) / 1000;
-    if (left <= 0 && !REST.done) { REST.done = true; beep(); }
+    if (left <= 0 && !REST.done) { REST.done = true; if (!nativeRest()) beep(); }
     el.hidden = false; el.classList.toggle('done', REST.done);
     el.innerHTML = '<div class="rt-t"><small>' + (REST.done ? 'Rest done · next set' : 'Rest · ' + esc(REST.name) + ' · ' + esc(REST.range)) + '</small><b>' + (REST.done ? '0:00' : fmtT(left)) + '</b></div>' +
       (REST.done ? '' : '<button data-rt="add">+30s</button>') + '<button class="rt-main" data-rt="stop">' + (REST.done ? 'Dismiss' : 'Skip') + '</button>';
     if (REST.done && Date.now() - REST.endAt > 60000) stopRest();
   }
+  /* On the Android app the countdown also lives in the notification shade, so it shows over other apps. */
+  var RT = NATIVE ? window.SplitNative.RestTimer : null;
+  function nativeRest() { return !!(LN && RT && S.perm === 'granted'); }
+  function syncNativeRest() {
+    if (!LN || !RT || !REST) return;
+    var go = function () {
+      if (S.perm !== 'granted') return;
+      RT.start({ endAt: REST.endAt, title: 'Rest · ' + REST.name, text: 'Next set when the timer hits zero (' + REST.range + ')' }).catch(function () {});
+      LN.schedule({ notifications: [{ id: 998, title: 'Rest done', body: 'Next set: ' + REST.name, smallIcon: 'ic_stat_name', schedule: { at: new Date(REST.endAt), allowWhileIdle: true } }] }).catch(function () {});
+    };
+    if (S.perm === 'granted') go();
+    else LN.requestPermissions().then(function (r) { S.perm = r.display; go(); }).catch(function () {});
+  }
+  function clearNativeRest() {
+    if (!LN || !RT) return;
+    RT.stop().catch(function () {});
+    LN.cancel({ notifications: [{ id: 998 }] }).catch(function () {});
+  }
   function startRest(e) {
     var r = restRange(e.rest); if (!r) return;
     REST = { endAt: Date.now() + r.lo * 1000, name: e.name, range: e.rest, done: false };
+    syncNativeRest();
     try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (x) {}
     clearInterval(restTick); restTick = setInterval(paintRest, 250); paintRest();
   }
-  function stopRest() { REST = null; clearInterval(restTick); restTick = null; paintRest(); }
+  function stopRest() { var had = REST; REST = null; if (had) clearNativeRest(); clearInterval(restTick); restTick = null; paintRest(); }
   document.getElementById('resttimer').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-rt]'); if (!b || !REST) return;
-    if (b.dataset.rt === 'add') { REST.endAt += 30000; paintRest(); } else stopRest();
+    if (b.dataset.rt === 'add') { REST.endAt += 30000; syncNativeRest(); paintRest(); } else stopRest();
   });
   document.addEventListener('visibilitychange', function () { if (REST) paintRest(); });
 
@@ -831,19 +850,26 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     var es = bodyEntries(), tdy = today();
     var wp = es.filter(function (e) { return e.w != null; }).map(function (e) { return { date: e.date, v: e.w }; });
     var cp = es.filter(function (e) { return e.c != null; }).map(function (e) { return { date: e.date, v: e.c }; });
+    var fp = es.filter(function (e) { return e.bf != null; }).map(function (e) { return { date: e.date, v: e.bf }; });
+    var mp = es.filter(function (e) { return e.mm != null; }).map(function (e) { return { date: e.date, v: e.mm }; });
     var lastW = wp.length ? wp[wp.length - 1].v : '', lastC = cp.length ? cp[cp.length - 1].v : '';
+    var lastF = fp.length ? fp[fp.length - 1].v : '', lastM = mp.length ? mp[mp.length - 1].v : '';
     var h = '<header class="head"><div><div class="eyebrow">Body</div><h1>Measurements</h1></div><div class="status" id="status" aria-live="polite"></div></header>';
     h += '<section class="card"><h2>Add an entry</h2><div class="form">' +
       '<label class="field full">Date<input type="date" id="b-date" value="' + tdy + '" max="' + tdy + '"></label>' +
       '<label class="field">Body weight (kg)<input type="text" inputmode="decimal" id="b-w" placeholder="' + (lastW || 'kg') + '"></label>' +
       '<label class="field">Waist (cm)<input type="text" inputmode="decimal" id="b-c" placeholder="' + (lastC || 'cm') + '"></label>' +
+      '<label class="field">Body fat (%)<input type="text" inputmode="decimal" id="b-bf" placeholder="' + (lastF || '%') + '"></label>' +
+      '<label class="field">Muscle mass (kg)<input type="text" inputmode="decimal" id="b-mm" placeholder="' + (lastM || 'kg') + '"></label>' +
       '<div class="full err" id="b-err">' + esc(S.bodyErr) + '</div><button class="pillbtn solid full" data-action="saveBody">Save entry</button></div>' +
-      '<p class="muted">Weigh yourself on 3-4 mornings a week and measure your waist every 2 weeks. A shrinking waist with steady shoulders is the V-taper showing up.</p></section>';
-    h += sec('Body weight') + '<section class="card">' + chart(wp, 'kg') + '</section>' + sec('Waist') + '<section class="card">' + chart(cp, 'cm') + '</section>';
+      '<p class="muted">Weigh yourself on 3-4 mornings a week and measure your waist every 2 weeks. A shrinking waist with steady shoulders is the V-taper showing up. Body fat and muscle mass can come from an InBody scan: use its body fat percentage and its skeletal muscle mass in kg.</p></section>';
+    h += sec('Body weight') + '<section class="card">' + chart(wp, 'kg') + '</section>' + sec('Waist') + '<section class="card">' + chart(cp, 'cm') + '</section>' +
+      (fp.length ? sec('Body fat') + '<section class="card">' + chart(fp, '%') + '</section>' : '') +
+      (mp.length ? sec('Muscle mass') + '<section class="card">' + chart(mp, 'kg') + '</section>' : '');
     if (es.length) {
       h += sec('Entries') + '<section class="card"><div class="entries">' + es.slice().reverse().map(function (e) {
         var id = 'body-' + e.date;
-        return '<div class="entry"><span>' + shortD(e.date) + ' ' + e.date.slice(0, 4) + '</span><span>' + (e.w != null ? e.w + ' kg' : '-') + ' · ' + (e.c != null ? e.c + ' cm' : '-') + '</span>' +
+        return '<div class="entry"><span>' + shortD(e.date) + ' ' + e.date.slice(0, 4) + '</span><span>' + [e.w != null ? e.w + ' kg' : '', e.c != null ? e.c + ' cm waist' : '', e.bf != null ? e.bf + '% fat' : '', e.mm != null ? e.mm + ' kg muscle' : ''].filter(Boolean).join(' · ') + '</span>' +
           '<button class="link" data-action="delBody" data-id="' + id + '">' + (S.confirmDel === id ? 'Tap to confirm' : 'Delete') + '</button></div>';
       }).join('') + '</div></section>';
     }
@@ -1108,13 +1134,17 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   function saveBody() {
     var date = document.getElementById('b-date').value || today();
     var w = num(document.getElementById('b-w').value), c = num(document.getElementById('b-c').value), err = '';
-    if (w == null && c == null) err = 'Enter a weight, a waist measurement, or both.';
+    var bf = num(document.getElementById('b-bf').value), mm = num(document.getElementById('b-mm').value);
+    if (w == null && c == null && bf == null && mm == null) err = 'Enter at least one value: weight, waist, body fat or muscle mass.';
+    else if (bf != null && (bf < 2 || bf > 60)) err = 'Body fat should be between 2 and 60 %.';
+    else if (mm != null && (mm < 5 || mm > 80)) err = 'Muscle mass should be between 5 and 80 kg.';
     else if (w != null && (w < 20 || w > 400)) err = 'Weight should be between 20 and 400 kg.';
     else if (c != null && (c < 30 || c > 250)) err = 'Waist should be between 30 and 250 cm.';
     S.bodyErr = err;
     if (err) { document.getElementById('b-err').textContent = err; return; }
     var id = 'body-' + date, old = S.docs.get(id) || {};
-    S.docs.set(id, { kind: 'body', date: date, w: w != null ? w : (old.w != null ? old.w : null), c: c != null ? c : (old.c != null ? old.c : null) });
+    S.docs.set(id, { kind: 'body', date: date, w: w != null ? w : (old.w != null ? old.w : null), c: c != null ? c : (old.c != null ? old.c : null),
+      bf: bf != null ? bf : (old.bf != null ? old.bf : null), mm: mm != null ? mm : (old.mm != null ? old.mm : null) });
     saveDoc(id, 60); render(); toast('Entry saved.');
   }
 
@@ -1192,7 +1222,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       S.perm = p.display;
       return LN.getPending();
     }).then(function (pend) {
-      var ids = (pend.notifications || []).filter(function (n) { return n.id !== 999; }).map(function (n) { return { id: n.id }; });
+      var ids = (pend.notifications || []).filter(function (n) { return n.id !== 999 && n.id !== 998; }).map(function (n) { return { id: n.id }; });
       return ids.length ? LN.cancel({ notifications: ids }) : null;
     }).then(function () {
       if (!s.enabled || S.perm !== 'granted') return null;
