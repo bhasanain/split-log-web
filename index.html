@@ -126,6 +126,18 @@ input:disabled { opacity: .5; }
 .gear { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--yellow); color: var(--yellow); vertical-align: 1px; }
 .gear.g-cuffs { border-color: #8FB8C9; color: #8FB8C9; }
 .gear-note { font-size: 13px; color: var(--muted); margin: 8px 0 2px; line-height: 1.4; }
+.rest-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 2px; flex-wrap: wrap; }
+.rest-row .hint { font-size: 13px; color: var(--muted); }
+.rest-row .link { font-size: 13px; }
+#resttimer { position: fixed; z-index: 19; left: max(14px, var(--sal)); right: max(14px, var(--sar)); bottom: calc(102px + var(--sab)); background: var(--surface2); border: 1px solid var(--line); border-radius: 22px; padding: 10px 12px 10px 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+#resttimer[hidden] { display: none; }
+#resttimer .rt-t { flex: 1; min-width: 0; }
+#resttimer .rt-t small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#resttimer .rt-t b { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#resttimer.done { border-color: var(--yellow); }
+#resttimer.done .rt-t b { color: var(--yellow); }
+#resttimer button { min-height: 44px; border-radius: 999px; border: 1px solid #3D3535; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 0 14px; }
+#resttimer button.rt-main { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); font-weight: 600; }
 .vids { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .vid { color: var(--ink); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 
@@ -256,6 +268,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
   <button data-tab="body"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>Body</button>
   <button data-tab="remind"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15L6 16zM10 20a2 2 0 004 0"/></svg>Alerts</button>
 </nav>
+<div id="resttimer" role="timer" aria-live="off" hidden></div>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -539,6 +552,56 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     if (s && s.enabled) return '';
     return '<div class="nudge"><p>Reminders are off. Turn them on so Split Log can nudge you on training days.</p><div class="row"><button class="pillbtn sm" data-action="goAlerts">Set up reminders</button></div></div>';
   }
+  /* ---------- rest timer ---------- */
+  function restRange(txt) {   /* '2-3 min' -> {lo:120, hi:180}; '90 sec' -> {lo:90, hi:90} */
+    var m = String(txt).match(/(\d+)(?:\s*-\s*(\d+))?\s*(min|sec)/); if (!m) return null;
+    var k = m[3] === 'min' ? 60 : 1, lo = +m[1] * k, hi = (m[2] ? +m[2] : +m[1]) * k;
+    return { lo: lo, hi: hi };
+  }
+  function fmtT(sec) { sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec / 60), r = sec % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  var AUTOREST = (function () { try { return localStorage.getItem('splitlog.autorest') !== '0'; } catch (e) { return true; } })();
+  function restRow(e, editable) {
+    var r = restRange(e.rest); if (!r || !editable) return '';
+    return '<div class="rest-row"><button class="pillbtn sm" data-action="rest" data-id="' + e.id + '">Start rest · ' + fmtT(r.lo) + '</button>' +
+      '<span class="hint">Rest ' + esc(e.rest) + '</span>' +
+      '<button class="link" data-action="autoRest">Auto-start after each set: ' + (AUTOREST ? 'On' : 'Off') + '</button></div>';
+  }
+  var REST = null, restTick = null, audioCtx = null;
+  function beep() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      [0, 0.22, 0.44].forEach(function (d) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+        var t0 = audioCtx.currentTime + d; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        o.start(t0); o.stop(t0 + 0.2);
+      });
+    } catch (x) {}
+    try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (x) {}
+  }
+  function paintRest() {
+    var el = document.getElementById('resttimer'); if (!el) return;
+    if (!REST) { el.hidden = true; return; }
+    var left = (REST.endAt - Date.now()) / 1000;
+    if (left <= 0 && !REST.done) { REST.done = true; beep(); }
+    el.hidden = false; el.classList.toggle('done', REST.done);
+    el.innerHTML = '<div class="rt-t"><small>' + (REST.done ? 'Rest done · next set' : 'Rest · ' + esc(REST.name) + ' · ' + esc(REST.range)) + '</small><b>' + (REST.done ? '0:00' : fmtT(left)) + '</b></div>' +
+      (REST.done ? '' : '<button data-rt="add">+30s</button>') + '<button class="rt-main" data-rt="stop">' + (REST.done ? 'Dismiss' : 'Skip') + '</button>';
+    if (REST.done && Date.now() - REST.endAt > 60000) stopRest();
+  }
+  function startRest(e) {
+    var r = restRange(e.rest); if (!r) return;
+    REST = { endAt: Date.now() + r.lo * 1000, name: e.name, range: e.rest, done: false };
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch (x) {}
+    clearInterval(restTick); restTick = setInterval(paintRest, 250); paintRest();
+  }
+  function stopRest() { REST = null; clearInterval(restTick); restTick = null; paintRest(); }
+  document.getElementById('resttimer').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-rt]'); if (!b || !REST) return;
+    if (b.dataset.rt === 'add') { REST.endAt += 30000; paintRest(); } else stopRest();
+  });
+  document.addEventListener('visibilitychange', function () { if (REST) paintRest(); });
+
   var GEAR = {
     straps: ['Straps', 'Use your lifting straps. Wrap the strap tail around the bar so your grip does not end the set before your back does.'],
     cuffs: ['Cuffs', 'Use your wrist cuffs. Fasten the cuff on your wrist and clip the cable to its D-ring, so your grip does not limit the set.']
@@ -564,7 +627,7 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       '<span class="ex-p' + (n >= e.sets ? ' full' : '') + '">' + n + '/' + e.sets + '</span>' +
       '<svg class="chev" viewBox="0 0 14 14"><path d="M2 5l5 5 5-5"/></svg></button>' +
       '<div class="ex-body"><div class="set-h"><span>Set</span><span>' + (e.bw ? 'Added kg' : 'kg') + '</span><span>' + (e.timed ? 'Seconds' : 'Reps') + '</span></div>' + rows +
-      '<div class="ex-actions"><span class="last">' + esc(lastTxt) + '</span>' + (last && editable ? '<button class="link" data-action="sameLast" data-id="' + e.id + '">Same as last</button>' : '') + '</div>' + gearNote(e) + vlinks(e.id) + '</div></div>';
+      '<div class="ex-actions"><span class="last">' + esc(lastTxt) + '</span>' + (last && editable ? '<button class="link" data-action="sameLast" data-id="' + e.id + '">Same as last</button>' : '') + '</div>' + restRow(e, editable) + gearNote(e) + vlinks(e.id) + '</div></div>';
   }
 
   /* ---------- views ---------- */
@@ -965,6 +1028,8 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       var exd = findEx(S.date, a.dataset.id), last = lastFor(a.dataset.id, S.date); if (!exd || !last) return;
       var lg = ensureLog(S.date); lg.sets[exd.id] = clone(last).slice(0, exd.sets); saveDoc('log-' + S.date, 200); S.expanded.add(exd.id); render(); return;
     }
+    if (act === 'rest') { var re = findEx(S.date, a.dataset.id); if (re) startRest(re); return; }
+    if (act === 'autoRest') { AUTOREST = !AUTOREST; try { localStorage.setItem('splitlog.autorest', AUTOREST ? '1' : '0'); } catch (x) {} document.querySelectorAll('[data-action="autoRest"]').forEach(function (b) { b.textContent = 'Auto-start after each set: ' + (AUTOREST ? 'On' : 'Off'); }); return; }
     if (act === 'saveBody') { saveBody(); return; }
     if (act === 'delBody') {
       var did = a.dataset.id;
@@ -1012,6 +1077,13 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       var f = el.files && el.files[0], box = document.getElementById('r-text');
       if (f && box) f.text().then(function (t) { box.value = t; toast('File loaded. Tap Restore.'); }).catch(function () { toast("Couldn't read that file."); });
       return;
+    }
+    if (el.dataset && el.dataset.f === 'r' && AUTOREST) {
+      var rEx = el.closest('.ex'), rRow = el.closest('.set'), rv = num(el.value);
+      if (rEx && rRow && rv != null && rv > 0 && S.date === today()) {
+        var rd = findEx(S.date, rEx.dataset.ex);
+        if (rd && +rRow.dataset.i < rd.sets - 1) startRest(rd);
+      }
     }
     if (!el.dataset) return;
     if (el.dataset.start !== undefined) { setStart(+el.value); return; }
