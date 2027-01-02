@@ -125,6 +125,7 @@ input:disabled { opacity: .5; }
 .last { font-size: 13px; color: var(--muted); }
 .gear { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--yellow); color: var(--yellow); vertical-align: 1px; }
 .gear.g-cuffs { border-color: #8FB8C9; color: #8FB8C9; }
+.gear.g-ss { border-color: #B7A3E3; color: #B7A3E3; }
 .gear-note { font-size: 13px; color: var(--muted); margin: 8px 0 2px; line-height: 1.4; }
 .rest-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 2px; flex-wrap: wrap; }
 .rest-row .hint { font-size: 13px; color: var(--muted); }
@@ -307,19 +308,19 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
       ex('hlr', 'Hanging leg raise', 3, '8-15', '60 sec', { bw: 1 }),
       ex('stcalf', 'Standing calf raise', 4, '8-12', '60-90 sec'),
       ex('tib', 'Tibialis raise', 2, '15-20', '60 sec', { bw: 1 })] },
-    upperB: { name: 'Upper B', code: 'UB', type: 'lift', minutes: 90, ex: [
+    upperB: { name: 'Upper B', code: 'UB', type: 'lift', minutes: 85, ex: [
       ex('mlr', 'Seated machine lateral raise', 2, '6-8', '90 sec'),
       ex('ccrow', 'Close-grip row (plate-loaded)', 2, '6-8', '2 min', { gear: 'straps' }),
       ex('mlpd', 'Machine lat pulldown', 2, '6-8', '2 min'),
       ex('rdfly', 'Cable rear delt fly', 3, '12-20', '60 sec', { gear: 'cuffs' }),
-      ex('wgrow', 'Machine wide-grip row', 2, '6-8', '2 min', { gear: 'straps' }),
+      ex('wgrow', 'Machine wide-grip row', 2, '6-8', 'none, go straight to Kelso shrug', { gear: 'straps', ss: 'Superset with the Kelso shrug below. Do one set of rows, go straight into one set of Kelso shrugs, then rest. Repeat. Rest only after the Kelso shrug.' }),
+      ex('kelso', 'Kelso shrug', 3, '10-15', '90-120 sec', { ss: 'Superset with the machine wide-grip row above. Do it right after each row set, then rest. The third set is done on its own.' }),
       ex('mflat', 'Machine flat chest press', 2, '6-8', '2 min'),
       ex('mincp', 'Incline chest press', 2, '6-8', '2 min'),
       ex('oetx', 'Overhead cable triceps extension', 3, '6-8', '90 sec'),
       ex('incurl', 'Incline dumbbell curl', 3, '10-12', '60-90 sec'),
       ex('bbcurl', 'Behind-the-body cable curl', 3, '10-12 each', '60-90 sec', { gear: 'cuffs' }),
-      ex('rwc', 'Reverse wrist curl', 3, '12-15', '60 sec'),
-      ex('kelso', 'Kelso shrug', 3, '10-15', '60 sec')] },
+      ex('rwc', 'Reverse wrist curl', 3, '12-15', '60 sec')] },
     legsB: { name: 'Legs B', code: 'LB', type: 'lift', minutes: 75, ex: [
       ex('rdl', 'Romanian deadlift', 3, '6-10', '2-3 min', { gear: 'straps' }),
       ex('hthrust', 'Hip thrust', 3, '8-12', '2 min'),
@@ -625,8 +626,8 @@ nav#tabs button[aria-current="page"] { color: var(--ink); background: var(--surf
     straps: ['Straps', 'Use your lifting straps. Wrap the strap tail around the bar so your grip does not end the set before your back does.'],
     cuffs: ['Cuffs', 'Use your wrist cuffs. Fasten the cuff on your wrist and clip the cable to its D-ring, so your grip does not limit the set.']
   };
-  function gearTag(e) { return e.gear ? ' · <span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span>' : ''; }
-  function gearNote(e) { return e.gear ? '<p class="gear-note"><span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span> ' + esc(GEAR[e.gear][1]) + '</p>' : ''; }
+  function gearTag(e) { return (e.gear ? ' · <span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span>' : '') + (e.ss ? ' · <span class="gear g-ss">Superset</span>' : ''); }
+  function gearNote(e) { return (e.gear ? '<p class="gear-note"><span class="gear g-' + e.gear + '">' + GEAR[e.gear][0] + '</span> ' + esc(GEAR[e.gear][1]) + '</p>' : '') + (e.ss ? '<p class="gear-note"><span class="gear g-ss">Superset</span> ' + esc(e.ss) + '</p>' : ''); }
   function vlinks(id) {
     var v = VIDEOS[id]; if (!v) return '';
     return '<div class="vids">' + v.map(function (x) { return '<a class="vid" href="' + esc(x[1]) + '" target="_blank" rel="noopener">\u25B6 ' + esc(x[0]) + '</a>'; }).join('') + '</div>';
